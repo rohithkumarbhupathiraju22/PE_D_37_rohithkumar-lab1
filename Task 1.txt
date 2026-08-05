@@ -1,0 +1,99 @@
+import random
+import time
+from IPython.display import clear_output
+
+class SnakeGame:
+    def __init__(self, width=20, height=10):
+        self.width = width
+        self.height = height
+        self.snake = [(width // 2, height // 2)]
+        self.food = self._generate_food()
+        self.direction = 'RIGHT'
+        self.score = 0
+        self.game_over = False
+
+    def _generate_food(self):
+        while True:
+            x = random.randint(0, self.width - 1)
+            y = random.randint(0, self.height - 1)
+            if (x, y) not in self.snake:
+                return (x, y)
+
+    def _get_next_head_position(self):
+        head_x, head_y = self.snake[0]
+        if self.direction == 'UP':
+            head_y -= 1
+        elif self.direction == 'DOWN':
+            head_y += 1
+        elif self.direction == 'LEFT':
+            head_x -= 1
+        elif self.direction == 'RIGHT':
+            head_x += 1
+        return (head_x, head_y)
+
+    def update(self):
+        if self.game_over:
+            return
+
+        new_head = self._get_next_head_position()
+
+        # Check for collisions with walls
+        if not (0 <= new_head[0] < self.width and 0 <= new_head[1] < self.height):
+            self.game_over = True
+            return
+
+        # Check for collisions with self
+        if new_head in self.snake:
+            self.game_over = True
+            return
+
+        self.snake.insert(0, new_head)
+
+        # Check if food is eaten
+        if new_head == self.food:
+            self.score += 1
+            self.food = self._generate_food()
+        else:
+            self.snake.pop()
+
+    def render(self):
+        clear_output(wait=True) # Clear previous output
+        board = [[' ' for _ in range(self.width)] for _ in range(self.height)]
+
+        # Draw snake
+        for i, (x, y) in enumerate(self.snake):
+            if i == 0: # Head
+                board[y][x] = '@'
+            else: # Body
+                board[y][x] = '#'
+
+        # Draw food
+        food_x, food_y = self.food
+        board[food_y][food_x] = '*'
+
+        # Print board
+        print('+' + '-' * self.width + '+')
+        for row in board:
+            print('|' + ''.join(row) + '|')
+        print('+' + '-' * self.width + '+')
+        print(f'Score: {self.score}')
+        if self.game_over:
+            print("GAME OVER!")
+
+
+# --- Game execution in Colab --- #
+game = SnakeGame(width=30, height=15)
+
+# Simulate game steps (you can manually change directions here if needed)
+# For a fully automated run, we'll just keep the default 'RIGHT' direction
+# You could modify game.direction for programmatic turns if you want.
+
+for _ in range(100): # Run for 100 steps or until game over
+    if game.game_over:
+        break
+    game.update()
+    game.render()
+    time.sleep(0.3) # Adjust speed
+
+# Final render after game over or steps completed
+game.render()
